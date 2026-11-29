@@ -171,6 +171,11 @@
     "key": "ctrl+p",
     "command": "workbench.action.quickOpen"
   },
+  {
+    "key": "ctrl+shift+/",
+    "command": "editor.action.blockComment",
+    "when": "editorTextFocus && !editorReadonly"
+  },
   // Debug
   {
     "key": "space d a",

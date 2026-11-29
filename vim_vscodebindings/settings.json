@@ -22,5 +22,8 @@
   ],
   "editor.minimap.enabled": false,
   "claudeCode.preferredLocation": "panel",
-  "claudeCode.hideOnboarding": true
+  "claudeCode.hideOnboarding": true,
+  "security.workspace.trust.banner": "always",
+  "security.workspace.trust.startupPrompt": "always",
+  "terminal.integrated.initialHint": false
 }
