@@ -132,7 +132,24 @@ keymap.set({ "n", "i" }, "<C-s>", function()
 end, { desc = "Format and save" })
 
 -- Trouble
-keymap.set("n", "<leader>tt", "<Cmd>Trouble<CR>")
+keymap.set("n", "<leader>xx", "<Cmd>Trouble<CR>")
+
+-- terminal at current file's dir (like VS Code)
+local function term_here(split_cmd)
+  return function()
+    local dir = vim.fn.expand("%:p:h")
+    if dir == "" or vim.fn.isdirectory(dir) == 0 then
+      dir = vim.fn.getcwd()
+    end
+    vim.cmd("lcd " .. vim.fn.fnameescape(dir))
+    vim.cmd(split_cmd)
+    vim.cmd("terminal")
+    vim.cmd("startinsert")
+  end
+end
+keymap.set("n", "<leader>tt", term_here("botright 15split"), { desc = "Terminal below" })
+keymap.set("n", "<leader>tv", term_here("vsplit"), { desc = "Terminal right" })
+keymap.set("n", "<leader>tT", term_here("tabnew"), { desc = "Terminal in new tab" })
 
 -- for fuzzyfinder
 

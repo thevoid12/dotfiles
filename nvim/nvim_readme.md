@@ -191,7 +191,7 @@ Needs the language server running (`:checkhealth vim.lsp` to check). Servers ena
 | `Space rn` | Rename symbol |
 | `Space E` | Show diagnostic under cursor |
 | `Space rs` | Restart LSP |
-| `Space tt` | Trouble: diagnostics list |
+| `Space xx` | Trouble: diagnostics list |
 | `Ctrl-s` | Format and save |
 
 Completion popup: `Ctrl-j` / `Ctrl-k` choose, `Enter` accept, `Ctrl-Space` open, `Ctrl-e` close, `Ctrl-f` / `Ctrl-b` scroll docs.
@@ -294,6 +294,10 @@ Inside CodeDiff:
 | Keys | Action |
 |---|---|
 | `Space t` | Floating terminal. `Esc` leaves terminal mode |
+| `Space tt` | Terminal in a split below, opened in the current file's directory |
+| `Space tv` | Same, in a vertical split on the right |
+| `Space tT` | Same, in a new tab |
+| `Esc` | Leave terminal mode (all terminals) |
 | `Space 1` | Second terminal |
 | `Space n` | Node REPL in a terminal |
 | `Space lg` | Lazygit |

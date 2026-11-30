@@ -29,12 +29,14 @@ vim.api.nvim_create_autocmd({ "FocusGained", "VimResume" }, {
 -- Clear only when focus moved to another kitty tab/split, not when leaving
 -- kitty for another app (so screenshots etc. keep the image). If the kitty OS
 -- window itself is still focused, we left for another tab/split.
+-- cached: vim.env can't be read inside a fast (vim.system) callback
+local wid = tonumber(vim.env.KITTY_WINDOW_ID)
+
 local function left_for_other_kitty_window(ls_json)
   local ok, data = pcall(vim.json.decode, ls_json)
   if not ok or type(data) ~= "table" then
     return false
   end
-  local wid = tonumber(vim.env.KITTY_WINDOW_ID)
   for _, os_win in ipairs(data) do
     for _, tab in ipairs(os_win.tabs or {}) do
       for _, win in ipairs(tab.windows or {}) do
