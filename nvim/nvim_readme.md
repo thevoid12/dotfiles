@@ -65,6 +65,7 @@ Cursor line stays centered because `scrolloff=999`.
 | `Space p` in visual mode | Paste over selection without losing your copy |
 | `Space +` / `Space -` | Increment / decrement number |
 | `gc` | Toggle comment (works on selection too) |
+| `Ctrl-/` | Toggle comment on line or selection (like VS Code) |
 | `Space u` | Undo tree (full history) |
 
 `vim-surround`: `ysiw"` surrounds a word with quotes, `cs"'` changes `"` to `'`, `ds"` deletes the quotes.
@@ -301,6 +302,7 @@ Inside CodeDiff:
 | `Space 1` | Second terminal |
 | `Space n` | Node REPL in a terminal |
 | `Space lg` | Lazygit |
+| `Space mp` | Toggle markdown preview in browser (in `.md` files). The preview URL is echoed if the browser does not open |
 | `:MarkdownPreview` | Preview markdown in browser |
 
 ## Kitty keys
@@ -326,6 +328,10 @@ The background image (`bgd/01_background.jpg`) appears only while nvim runs. `lu
 - `ai-helper` needs the `OPENAI_API_KEY` environment variable.
 - `worktree` plugin has a tmux specific hook.
 - Everforest is the only colorscheme (`init.lua`).
+- Markdown files wrap long lines at word boundaries, and `j` / `k` move by screen line. Other files do not wrap (`:set wrap!` toggles it).
+- Files changed on disk by another program (such as Claude Code in another window) reload automatically on focus, buffer enter, or cursor idle. If the buffer has unsaved edits, nvim asks instead.
+- `:qa!` quits everything, including terminals with running shells. It discards unsaved changes, so use `:wqa` to save first.
+- No TOC plugin is installed, so markdown tables of contents are written by hand.
 
 ## Maintenance
 

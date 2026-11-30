@@ -214,3 +214,20 @@ keymap.set("n", "<leader>hp", function() require("gitsigns").preview_hunk() end,
 
 -- fugitive status window (stage / commit / push)
 keymap.set("n", "<leader>gg", "<cmd>Git<cr>", { desc = "Git status" })
+
+-- markdown preview in browser (like VS Code ctrl+shift+v)
+vim.api.nvim_create_autocmd("FileType", {
+  pattern = "markdown",
+  callback = function()
+    keymap.set("n", "<leader>mp", "<Cmd>MarkdownPreviewToggle<CR>", { buffer = true, desc = "Markdown preview" })
+  end,
+})
+
+-- print the preview URL so it can be opened by hand if the browser doesn't launch
+vim.g.mkdp_echo_preview_url = 1
+
+-- Ctrl+/ toggles comment, like VS Code (terminals send <C-_> for Ctrl+/ unless kitty keyboard protocol is active)
+keymap.set("n", "<C-/>", "gcc", { remap = true, desc = "Toggle comment" })
+keymap.set("x", "<C-/>", "gc", { remap = true, desc = "Toggle comment" })
+keymap.set("n", "<C-_>", "gcc", { remap = true, desc = "Toggle comment" })
+keymap.set("x", "<C-_>", "gc", { remap = true, desc = "Toggle comment" })

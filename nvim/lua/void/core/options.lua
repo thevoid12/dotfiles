@@ -46,3 +46,26 @@ opt.shiftwidth = 2
 opt.softtabstop = 2
 
 opt.fileformat = 'unix'
+
+-- markdown: wrap long lines at word boundaries, move by visual line
+vim.api.nvim_create_autocmd("FileType", {
+  pattern = { "markdown" },
+  callback = function()
+    vim.opt_local.wrap = true
+    vim.opt_local.linebreak = true
+    vim.opt_local.breakindent = true
+    local map = function(lhs, rhs) vim.keymap.set("n", lhs, rhs, { buffer = true }) end
+    map("j", "gj")
+    map("k", "gk")
+  end,
+})
+
+-- reload files changed on disk by other programs (e.g. Claude Code in another kitty window)
+opt.autoread = true
+vim.api.nvim_create_autocmd({ "FocusGained", "BufEnter", "CursorHold", "TermLeave" }, {
+  callback = function()
+    if vim.fn.mode() ~= "c" and vim.bo.buftype == "" then
+      vim.cmd("silent! checktime")
+    end
+  end,
+})
