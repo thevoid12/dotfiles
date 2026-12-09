@@ -41,3 +41,16 @@ cmp.setup({
     { name = "path" }, -- file system paths
   }),
 })
+
+-- markdown: file completion inside `[text](` and `![alt](` (recursive, fuzzy)
+require("void.plugins.cmp-mdpath").setup()
+cmp.setup.filetype("markdown", {
+  sources = cmp.config.sources({
+    { name = "mdpath" },
+  }, {
+    { name = "nvim_lsp" },
+    { name = "luasnip" },
+    { name = "buffer" },
+    { name = "path" },
+  }),
+})

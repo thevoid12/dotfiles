@@ -7,12 +7,14 @@ UI      := http://127.0.0.1:8384
 
 .DEFAULT_GOAL := help
 .PHONY: help setup install enable start stop restart status logs ui id \
-        check-drive check-backup disk-usage
+        check-drive check-backup disk-usage up down
 
 help:
 	@echo "make setup       install + enable + verify backup dir + open UI"
 	@echo "make install     dnf install syncthing"
 	@echo "make enable      enable and start user service (starts at login)"
+	@echo "make up          start syncthing now + at every login (use before a backup)"
+	@echo "make down        stop syncthing now + stop it starting at login (use after a backup)"
 	@echo "make start|stop|restart"
 	@echo "make status      service status + drive check"
 	@echo "make logs        follow syncthing logs"
@@ -31,6 +33,11 @@ install:
 
 enable:
 	systemctl --user enable --now syncthing.service
+
+up: enable check-backup ui
+
+down:
+	systemctl --user disable --now syncthing.service
 
 start:
 	systemctl --user start syncthing.service

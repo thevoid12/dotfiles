@@ -9,6 +9,7 @@ Key maps are in `lua/void/core/keymaps.lua`. Plugins are listed in `lua/void/plu
 - [Saving and quitting](#saving-and-quitting)
 - [Files and buffers](#files-and-buffers)
 - [File tree](#file-tree)
+- [Markdown links and images](#markdown-links-and-images)
 - [Splits and tabs](#splits-and-tabs)
 - [Search and replace](#search-and-replace)
 - [Fuzzy finding (Telescope)](#fuzzy-finding-telescope)
@@ -116,10 +117,23 @@ Inside the tree:
 | `a` | New file (`name`) or folder (`name/`) |
 | `r` | Rename |
 | `d` | Delete |
-| `c` / `x` / `p` | Copy / cut / paste |
+| `c` / `x` / `p` | Copy / cut / paste. `p` also pastes files or folders copied in a file manager (or an image copied from anywhere) into the folder under the cursor. Name clashes get `-copy` added; files cut in the file manager are moved |
+| `gi` | Always paste the clipboard image into the folder under the cursor (or the file's folder). Asks for a name. Needs `wl-paste` (Wayland) |
 | `g?` | Show all tree keys |
 
 Go between tree and editor with `Ctrl-h` and `Ctrl-l`.
+
+## Markdown links and images
+
+In a `.md` file, type `[text](` or `![alt](` and a list of files pops up. Keep typing to narrow it (fuzzy, so `img/lo` finds `assets/img/logo.png`).
+
+| Typed | Shows |
+|---|---|
+| `![alt](` | Images only (png, jpg, gif, svg, webp), from the file's folder and all subfolders |
+| `[text](` | Every file from the file's folder and subfolders |
+| `![alt](../` | Same, starting from the parent folder |
+
+Pick with `Ctrl-j` / `Ctrl-k`, confirm with `Enter`. `Ctrl-Space` reopens the list. Paths are relative to the markdown file. Source: `lua/void/plugins/cmp-mdpath.lua`.
 
 ## Splits and tabs
 
@@ -190,7 +204,9 @@ Needs the language server running (`:checkhealth vim.lsp` to check). Servers ena
 | `Space co` | Outgoing calls (what this function calls) |
 | `Space ca` | Code actions |
 | `Space rn` | Rename symbol |
-| `Space E` | Show diagnostic under cursor |
+| `Space E` | Show the error/warning message for the cursor line in a float (like hovering a red squiggle). Press twice to enter it and scroll or copy |
+| `]d` / `[d` | Jump to next / previous error |
+| `Space sd` | Telescope list of all errors in the project |
 | `Space rs` | Restart LSP |
 | `Space xx` | Trouble: diagnostics list |
 | `Ctrl-s` | Format and save |
@@ -298,12 +314,14 @@ Inside CodeDiff:
 | `Space tt` | Terminal in a split below, opened in the current file's directory |
 | `Space tv` | Same, in a vertical split on the right |
 | `Space tT` | Same, in a new tab |
-| `Esc` | Leave terminal mode (all terminals) |
+| `Esc` | Leave terminal mode (mapped for all terminals, but reported not working in kitty; `Ctrl-\ Ctrl-n` always works) |
 | `Space 1` | Second terminal |
 | `Space n` | Node REPL in a terminal |
 | `Space lg` | Lazygit |
-| `Space mp` | Toggle markdown preview in browser (in `.md` files). The preview URL is echoed if the browser does not open |
+| `Space md` | Toggle markdown preview in browser (in `.md` files). The preview URL is echoed if the browser does not open |
 | `:MarkdownPreview` | Preview markdown in browser |
+
+Markdown preview notes: previews stay open when you switch buffers, so run `Space md` in each `.md` file to read several at once (one browser tab each). Edits in nvim re-render live without saving. Edits made on disk by another tool (e.g. Claude Code) are picked up within about a second (autoread plus a `checktime` timer). The browser page is read-only; you cannot edit the file from it.
 
 ## Kitty keys
 
@@ -316,6 +334,9 @@ Kitty window keys use **Alt** so that Ctrl is free for nvim.
 | `Alt-h` / `Alt-l` | Previous / next kitty window |
 | `Alt-w` | Close kitty window |
 | `Alt-x` | Zoom kitty window |
+| `Ctrl+Shift+Right` / `Ctrl+Shift+Left` | Next / previous kitty tab |
+| `Ctrl+Shift+T` | New tab in the current directory |
+| `Ctrl+Shift+Q` | Close tab |
 | `Ctrl+Shift+F5` | Reload kitty config (remote-control changes need a full restart) |
 
 The background image (`bgd/01_background.jpg`) appears only while nvim runs. `lua/void/core/background.lua` switches it through kitty remote control. Brightness: `background_tint` in `kitty.conf`.

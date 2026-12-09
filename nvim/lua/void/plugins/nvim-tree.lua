@@ -8,7 +8,164 @@ vim.g.loaded_netrwPlugin = 1
 
 vim.cmd([[ highlight NvimTreeIndentMarker guifg=#3FC5FF ]])
 
+-- paste an image from the system clipboard (Wayland) into the folder under the cursor
+local function clipboard_image_mime()
+  for _, t in ipairs(vim.fn.systemlist({ "wl-paste", "--list-types" })) do
+    if t:match("^image/") then
+      return t
+    end
+  end
+end
+
+-- files/folders copied in a file manager (or anywhere) show up as file:// URIs in the clipboard
+local function clipboard_files()
+  local types = vim.fn.systemlist({ "wl-paste", "--list-types" })
+  local has = {}
+  for _, t in ipairs(types) do
+    has[t] = true
+  end
+  local mime = (has["x-special/gnome-copied-files"] and "x-special/gnome-copied-files")
+    or (has["text/uri-list"] and "text/uri-list")
+    or (has["application/x-kde4-urilist"] and "application/x-kde4-urilist")
+  if not mime then
+    return nil
+  end
+  local out = vim.fn.system({ "wl-paste", "--no-newline", "--type", mime })
+  local is_cut = has["application/x-kde-cutselection"] and vim.fn.system({ "wl-paste", "--no-newline", "--type", "application/x-kde-cutselection" }):match("1") ~= nil
+  local paths = {}
+  for line in out:gmatch("[^\r\n]+") do
+    if line == "cut" then
+      is_cut = true
+    elseif line:match("^file://") then
+      paths[#paths + 1] = vim.uri_to_fname(line)
+    end
+  end
+  if #paths == 0 then
+    return nil
+  end
+  return paths, is_cut
+end
+
+-- name that does not collide: foo.txt -> foo-copy.txt -> foo-copy2.txt
+local function free_name(dir, name)
+  if not vim.uv.fs_stat(dir .. "/" .. name) then
+    return name
+  end
+  local stem, ext = name:match("^(.*)(%.[^./]+)$")
+  if not stem or stem == "" then
+    stem, ext = name, ""
+  end
+  local n = 1
+  while true do
+    local cand = stem .. "-copy" .. (n > 1 and n or "") .. ext
+    if not vim.uv.fs_stat(dir .. "/" .. cand) then
+      return cand
+    end
+    n = n + 1
+  end
+end
+
+local function paste_files()
+  local api = require("nvim-tree.api")
+  local node = api.tree.get_node_under_cursor()
+  if not node then
+    return
+  end
+  local dir = node.type == "directory" and node.absolute_path or vim.fn.fnamemodify(node.absolute_path, ":h")
+  local paths, is_cut = clipboard_files()
+  if not paths then
+    vim.notify("No files in clipboard", vim.log.levels.WARN)
+    return
+  end
+  local done, failed = 0, {}
+  for _, src in ipairs(paths) do
+    if not vim.uv.fs_stat(src) then
+      failed[#failed + 1] = src .. " (missing)"
+    elseif src == dir or dir:sub(1, #src + 1) == src .. "/" then
+      failed[#failed + 1] = src .. " (cannot paste a folder into itself)"
+    else
+      local name = free_name(dir, vim.fs.basename(src))
+      local cmd = is_cut and { "mv", "--", src, dir .. "/" .. name } or { "cp", "-a", "--", src, dir .. "/" .. name }
+      local res = vim.system(cmd):wait()
+      if res.code == 0 then
+        done = done + 1
+      else
+        failed[#failed + 1] = src .. " (" .. vim.trim(res.stderr or "") .. ")"
+      end
+    end
+  end
+  api.tree.reload()
+  local msg = (is_cut and "Moved " or "Copied ") .. done .. " item(s) into " .. dir
+  if #failed > 0 then
+    msg = msg .. "\nFailed:\n" .. table.concat(failed, "\n")
+  end
+  vim.notify(msg, #failed > 0 and vim.log.levels.WARN or vim.log.levels.INFO)
+end
+
+local function paste_image()
+  local api = require("nvim-tree.api")
+  local node = api.tree.get_node_under_cursor()
+  if not node then
+    return
+  end
+  local dir = node.type == "directory" and node.absolute_path or vim.fn.fnamemodify(node.absolute_path, ":h")
+
+  local mime = clipboard_image_mime()
+  if not mime then
+    vim.notify("No image in clipboard", vim.log.levels.WARN)
+    return
+  end
+  local ext = mime:match("^image/(%w+)") or "png"
+  if ext == "jpeg" then ext = "jpg" end
+
+  vim.ui.input({ prompt = "Image name: ", default = os.date("image-%Y%m%d-%H%M%S") .. "." .. ext }, function(name)
+    if not name or name == "" then
+      return
+    end
+    local path = dir .. "/" .. name
+    if vim.uv.fs_stat(path) then
+      vim.notify(name .. " already exists", vim.log.levels.ERROR)
+      return
+    end
+    local res = vim.system({ "sh", "-c", 'wl-paste --type "$1" > "$2"', "sh", mime, path }):wait()
+    if res.code ~= 0 then
+      vim.notify("wl-paste failed: " .. (res.stderr or ""), vim.log.levels.ERROR)
+      return
+    end
+    api.tree.reload()
+    vim.notify("Saved " .. path)
+  end)
+end
+
+local function on_attach(bufnr)
+  local api = require("nvim-tree.api")
+  api.config.mappings.default_on_attach(bufnr)
+  vim.keymap.set("n", "gi", paste_image, { buffer = bufnr, desc = "Paste clipboard image" })
+
+  -- `p` pastes a file copied/cut inside the tree; otherwise pastes a system-clipboard image
+  local tree_clip = false
+  vim.keymap.set("n", "c", function()
+    tree_clip = true
+    api.fs.copy.node()
+  end, { buffer = bufnr, desc = "Copy" })
+  vim.keymap.set("n", "x", function()
+    tree_clip = true
+    api.fs.cut()
+  end, { buffer = bufnr, desc = "Cut" })
+  vim.keymap.set("n", "p", function()
+    if not tree_clip and clipboard_files() then
+      paste_files()
+    elseif not tree_clip and clipboard_image_mime() then
+      paste_image()
+    else
+      tree_clip = false
+      api.fs.paste()
+    end
+  end, { buffer = bufnr, desc = "Paste (files, folders or image from system clipboard)" })
+end
+
 nvimtree.setup({
+  on_attach = on_attach,
   sync_root_with_cwd = false,
   respect_buf_cwd = false,
   update_cwd = false,

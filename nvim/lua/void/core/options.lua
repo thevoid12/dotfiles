@@ -69,3 +69,21 @@ vim.api.nvim_create_autocmd({ "FocusGained", "BufEnter", "CursorHold", "TermLeav
     end
   end,
 })
+
+-- poll for external changes so open buffers update without focus/cursor events
+local autoread_timer = vim.uv.new_timer()
+autoread_timer:start(1000, 1000, vim.schedule_wrap(function()
+  if vim.fn.mode() ~= "c" then
+    vim.cmd("silent! checktime")
+  end
+end))
+
+-- terminal/window title: "nvim - <folder>" so multiple instances are distinguishable
+opt.title = true
+local function set_title()
+  local root = vim.g.nvim_startup_root or vim.fn.getcwd(-1, -1)
+  local name = vim.fn.fnamemodify(root, ":p:h:t")
+  vim.opt.titlestring = "nvim - " .. name
+end
+set_title()
+vim.api.nvim_create_autocmd("DirChanged", { callback = set_title })

@@ -219,12 +219,37 @@ keymap.set("n", "<leader>gg", "<cmd>Git<cr>", { desc = "Git status" })
 vim.api.nvim_create_autocmd("FileType", {
   pattern = "markdown",
   callback = function()
-    keymap.set("n", "<leader>mp", "<Cmd>MarkdownPreviewToggle<CR>", { buffer = true, desc = "Markdown preview" })
+    keymap.set("n", "<leader>md", "<Cmd>MarkdownPreviewToggle<CR>", { buffer = true, desc = "Markdown preview" })
   end,
 })
 
 -- print the preview URL so it can be opened by hand if the browser doesn't launch
 vim.g.mkdp_echo_preview_url = 1
+
+-- keep previews open when switching buffers, so several md pages can be open at once
+vim.g.mkdp_auto_close = 0
+-- 0 = re-render on every text change / cursor move, no need to save
+vim.g.mkdp_refresh_slow = 0
+
+-- pick up on-disk edits (e.g. from Claude Code) and refresh the preview
+vim.o.autoread = true
+vim.api.nvim_create_autocmd({ "FocusGained", "BufEnter", "CursorHold", "CursorHoldI" }, {
+  callback = function()
+    if vim.fn.mode() ~= "c" then vim.cmd("silent! checktime") end
+  end,
+})
+-- background poll so open previews update even while nvim is idle/unfocused
+local mkdp_timer = vim.uv.new_timer()
+mkdp_timer:start(1000, 1000, vim.schedule_wrap(function()
+  if vim.fn.mode() ~= "c" then vim.cmd("silent! checktime") end
+end))
+-- after buffer reloads from disk, tell markdown-preview to re-render
+vim.api.nvim_create_autocmd("FileChangedShellPost", {
+  pattern = "*.md",
+  callback = function()
+    vim.cmd("silent! doautocmd <nomodeline> TextChanged")
+  end,
+})
 
 -- Ctrl+/ toggles comment, like VS Code (terminals send <C-_> for Ctrl+/ unless kitty keyboard protocol is active)
 keymap.set("n", "<C-/>", "gcc", { remap = true, desc = "Toggle comment" })
