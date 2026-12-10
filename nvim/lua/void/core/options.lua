@@ -70,14 +70,6 @@ vim.api.nvim_create_autocmd({ "FocusGained", "BufEnter", "CursorHold", "TermLeav
   end,
 })
 
--- poll for external changes so open buffers update without focus/cursor events
-local autoread_timer = vim.uv.new_timer()
-autoread_timer:start(1000, 1000, vim.schedule_wrap(function()
-  if vim.fn.mode() ~= "c" then
-    vim.cmd("silent! checktime")
-  end
-end))
-
 -- terminal/window title: "nvim - <folder>" so multiple instances are distinguishable
 opt.title = true
 local function set_title()

@@ -113,7 +113,8 @@ keymap.set("n", "<leader>gf", "<cmd>Gvdiff :0<cr>")
 
 -- line travel keymap
 keymap.set("n", "`", "0")
-keymap.set("n", "-", "$")
+keymap.set({ "n", "o" }, "-", "$") -- end of line (also works with d-, c-, y-)
+keymap.set("x", "-", "g_") -- visual: end of line, without the newline
 keymap.set("n", "de", "d$")
 keymap.set("n", "ce", "c$")
 
@@ -256,3 +257,10 @@ keymap.set("n", "<C-/>", "gcc", { remap = true, desc = "Toggle comment" })
 keymap.set("x", "<C-/>", "gc", { remap = true, desc = "Toggle comment" })
 keymap.set("n", "<C-_>", "gcc", { remap = true, desc = "Toggle comment" })
 keymap.set("x", "<C-_>", "gc", { remap = true, desc = "Toggle comment" })
+
+-- Ctrl+z: undo instead of suspending nvim; Ctrl+Shift+z / Ctrl+y: redo
+keymap.set({ "n", "x" }, "<C-z>", "u", { desc = "Undo" })
+keymap.set("i", "<C-z>", "<C-o>u", { desc = "Undo" })
+keymap.set({ "n", "x" }, "<C-S-z>", "<C-r>", { desc = "Redo" })
+keymap.set("i", "<C-S-z>", "<C-o><C-r>", { desc = "Redo" })
+keymap.set("n", "<C-y>", "<C-r>", { desc = "Redo" })
