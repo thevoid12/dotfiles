@@ -264,3 +264,9 @@ keymap.set("i", "<C-z>", "<C-o>u", { desc = "Undo" })
 keymap.set({ "n", "x" }, "<C-S-z>", "<C-r>", { desc = "Redo" })
 keymap.set("i", "<C-S-z>", "<C-o><C-r>", { desc = "Redo" })
 keymap.set("n", "<C-y>", "<C-r>", { desc = "Redo" })
+
+-- resize panes with Ctrl+arrows
+keymap.set("n", "<C-Left>", "<cmd>vertical resize -5<cr>", { desc = "Pane narrower" })
+keymap.set("n", "<C-Right>", "<cmd>vertical resize +5<cr>", { desc = "Pane wider" })
+keymap.set("n", "<C-Up>", "<cmd>resize +3<cr>", { desc = "Pane taller" })
+keymap.set("n", "<C-Down>", "<cmd>resize -3<cr>", { desc = "Pane shorter" })
