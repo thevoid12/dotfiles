@@ -41,7 +41,7 @@ Learn the basics: `nvim --clean +Tutor`, or `:Tutor`. Practice game: `:VimBeGood
 | `h` `j` `k` `l` | Left, down, up, right |
 | `w` / `b` | Next / previous word |
 | `0` or `` ` `` | Start of line |
-| `$` or `-` | End of line |
+| `$` or `-` | End of line. In visual mode `-` selects up to the last character, without the line break. `d-`, `c-`, `y-` work too |
 | `gg` / `G` | Top / bottom of file |
 | `Ctrl-d` / `Ctrl-u` | Half page down / up |
 | `Ctrl-n` / `Ctrl-b` | Scroll down / up 10 lines (custom) |
@@ -61,6 +61,8 @@ Cursor line stays centered because `scrolloff=999`.
 | `de` / `ce` | Delete / change to end of line (custom) |
 | `u` | Undo |
 | `r` | Redo (custom; normally `Ctrl-r`) |
+| `Ctrl-z` | Undo (works in insert mode too). It no longer suspends nvim |
+| `Ctrl-Shift-z` / `Ctrl-y` | Redo. `Ctrl-Shift-z` needs a terminal that sends it (kitty does); `Ctrl-y` is the fallback and replaces the normal scroll-up-a-line |
 | `.` | Repeat last change |
 | `J` / `K` in visual mode | Move selected lines down / up |
 | `Space p` in visual mode | Paste over selection without losing your copy |
@@ -119,6 +121,8 @@ Inside the tree:
 | `d` | Delete |
 | `c` / `x` / `p` | Copy / cut / paste. `p` also pastes files or folders copied in a file manager (or an image copied from anywhere) into the folder under the cursor. Name clashes get `-copy` added; files cut in the file manager are moved |
 | `gi` | Always paste the clipboard image into the folder under the cursor (or the file's folder). Asks for a name. Needs `wl-paste` (Wayland) |
+| `go` | Open the file's folder (or the folder itself) in the system file manager |
+| Right-click | Menu with **Open in File Manager** at the bottom (also works in normal file buffers) |
 | `g?` | Show all tree keys |
 
 Go between tree and editor with `Ctrl-h` and `Ctrl-l`.
@@ -145,6 +149,9 @@ Pick with `Ctrl-j` / `Ctrl-k`, confirm with `Enter`. `Ctrl-Space` reopens the li
 | `Space sh` | Split horizontally |
 | `Space se` | Make splits equal size |
 | `Space sx` | Close current split |
+| `Ctrl-Left` / `Ctrl-Right` | Make the current split narrower / wider (5 columns) |
+| `Ctrl-Up` / `Ctrl-Down` | Make the current split taller / shorter (3 lines) |
+| `:vsplit file` / `:split file` | Open a file in a new split. In the tree, `Ctrl-v` / `Ctrl-x` do the same |
 | `Space to` | New tab |
 | `Space tx` | Close tab |
 | `Space tn` / `Space tp` | Next / previous tab |
@@ -350,8 +357,10 @@ The background image (`bgd/01_background.jpg`) appears only while nvim runs. `lu
 - `worktree` plugin has a tmux specific hook.
 - Everforest is the only colorscheme (`init.lua`).
 - Markdown files wrap long lines at word boundaries, and `j` / `k` move by screen line. Other files do not wrap (`:set wrap!` toggles it).
-- Files changed on disk by another program (such as Claude Code in another window) reload automatically on focus, buffer enter, or cursor idle. If the buffer has unsaved edits, nvim asks instead.
+- Files changed on disk by another program (such as Claude Code in another window) reload automatically on focus, buffer enter, cursor idle, or within about a second (a background timer in `keymaps.lua` runs `checktime`). If the buffer has unsaved edits, nvim asks instead.
 - `:qa!` quits everything, including terminals with running shells. It discards unsaved changes, so use `:wqa` to save first.
+- The terminal title is `nvim - <folder>` (the folder nvim was started in), so several nvim windows are easy to tell apart. Set in `lua/void/core/options.lua`.
+- Brackets and quotes close automatically (`nvim-autopairs`), but not when the cursor is right before a letter or other text.
 - No TOC plugin is installed, so markdown tables of contents are written by hand.
 
 ## Maintenance

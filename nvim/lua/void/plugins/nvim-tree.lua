@@ -137,9 +137,32 @@ local function paste_image()
   end)
 end
 
+-- open the folder containing the file (or the folder itself) in the system file manager
+local function open_in_file_manager()
+  local path
+  if vim.bo.filetype == "NvimTree" then
+    local node = require("nvim-tree.api").tree.get_node_under_cursor()
+    path = node and node.absolute_path
+  else
+    path = vim.api.nvim_buf_get_name(0)
+  end
+  if not path or path == "" then
+    path = vim.fn.getcwd()
+  end
+  local dir = vim.fn.isdirectory(path) == 1 and path or vim.fn.fnamemodify(path, ":h")
+  vim.system({ "xdg-open", dir }, { detach = true })
+  vim.notify("Opened " .. dir .. " in file manager")
+end
+_G.void_open_in_file_manager = open_in_file_manager
+
+-- right-click menu entry
+vim.cmd([[anoremenu PopUp.-FMSep- <Nop>]])
+vim.cmd([[anoremenu PopUp.Open\ in\ File\ Manager <Cmd>lua void_open_in_file_manager()<CR>]])
+
 local function on_attach(bufnr)
   local api = require("nvim-tree.api")
   api.config.mappings.default_on_attach(bufnr)
+  vim.keymap.set("n", "go", open_in_file_manager, { buffer = bufnr, desc = "Open in file manager" })
   vim.keymap.set("n", "gi", paste_image, { buffer = bufnr, desc = "Paste clipboard image" })
 
   -- `p` pastes a file copied/cut inside the tree; otherwise pastes a system-clipboard image
