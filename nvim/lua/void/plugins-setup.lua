@@ -1,3 +1,6 @@
+-- packer still calls vim.tbl_islist, which Neovim 0.13 removed
+vim.tbl_islist = vim.tbl_islist or vim.islist
+
 -- auto install packer if not installed
 local ensure_packer = function()
   local fn = vim.fn

@@ -1,0 +1,12 @@
+# Claude Code skills to install into ~/.claude/skills
+#
+#   ./claude/install-skills.sh          install everything below
+#   ./claude/install-skills.sh update   install, then update npx skills to their latest version
+#
+# Each line: <kind> <skill name> <source>
+#   local  symlinks a folder in this repo (with SKILL.md), so edits apply straight away
+#   npx    installs the latest version with: npx skills add <source> --global --agent claude-code
+#          (needs Node; on a Mac: brew install node)
+
+local  socratic-tutor   prompts/skills/jane-street-socratic-tutor
+npx    humanizer        blader/humanizer
