@@ -103,6 +103,8 @@ Every open file is a buffer.
 | `:e path/to/file` | Open or create a file (created on `:w`) |
 | `:call mkdir("dir", "p")` | Create a folder |
 
+Opened a file in a terminal's window and `:q` closes the whole pane? `:q` closes the window, not the file. Press `Ctrl-^` (or `:b#`) to switch back to the terminal buffer, then `i` to type in it again. Or run `:bd` in the file: the window stays and shows the terminal. Save first with `:w`, or use `:bd!` to discard changes. To avoid it, open files in a split (`:vs file` or `:sp file`) so `:q` only closes that split. If `:b#` finds nothing, the terminal buffer was wiped, so start a new one with `Space tt`.
+
 ## File tree
 
 | Keys | Action |

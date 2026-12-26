@@ -9,7 +9,12 @@ vim.g.loaded_netrwPlugin = 1
 vim.cmd([[ highlight NvimTreeIndentMarker guifg=#3FC5FF ]])
 
 -- paste an image from the system clipboard (Wayland) into the folder under the cursor
+local has_wl = vim.fn.executable("wl-paste") == 1
+
 local function clipboard_image_mime()
+  if not has_wl then
+    return nil
+  end
   for _, t in ipairs(vim.fn.systemlist({ "wl-paste", "--list-types" })) do
     if t:match("^image/") then
       return t
@@ -19,6 +24,9 @@ end
 
 -- files/folders copied in a file manager (or anywhere) show up as file:// URIs in the clipboard
 local function clipboard_files()
+  if not has_wl then
+    return nil
+  end
   local types = vim.fn.systemlist({ "wl-paste", "--list-types" })
   local has = {}
   for _, t in ipairs(types) do
@@ -150,7 +158,7 @@ local function open_in_file_manager()
     path = vim.fn.getcwd()
   end
   local dir = vim.fn.isdirectory(path) == 1 and path or vim.fn.fnamemodify(path, ":h")
-  vim.system({ "xdg-open", dir }, { detach = true })
+  vim.system({ vim.fn.has("mac") == 1 and "open" or "xdg-open", dir }, { detach = true })
   vim.notify("Opened " .. dir .. " in file manager")
 end
 _G.void_open_in_file_manager = open_in_file_manager
@@ -167,10 +175,12 @@ local function on_attach(bufnr)
 
   -- `p` pastes a file copied/cut inside the tree; otherwise pastes a system-clipboard image
   local tree_clip = false
-  vim.keymap.set("n", "c", function()
+  local function copy_node()
     tree_clip = true
     api.fs.copy.node()
-  end, { buffer = bufnr, desc = "Copy" })
+  end
+  vim.keymap.set("n", "c", copy_node, { buffer = bufnr, desc = "Copy" })
+  vim.keymap.set("n", "y", copy_node, { buffer = bufnr, desc = "Copy" })
   vim.keymap.set("n", "x", function()
     tree_clip = true
     api.fs.cut()
