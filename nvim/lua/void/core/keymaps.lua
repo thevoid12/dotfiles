@@ -220,7 +220,9 @@ keymap.set("n", "<leader>gg", "<cmd>Git<cr>", { desc = "Git status" })
 vim.api.nvim_create_autocmd("FileType", {
   pattern = "markdown",
   callback = function()
-    keymap.set("n", "<leader>md", "<Cmd>MarkdownPreviewToggle<CR>", { buffer = true, desc = "Markdown preview" })
+    -- open only (not toggle): toggling off stops the shared server and closes every preview.
+    -- Close a preview by closing its browser tab.
+    keymap.set("n", "<leader>md", "<Cmd>MarkdownPreview<CR>", { buffer = true, desc = "Markdown preview" })
   end,
 })
 
